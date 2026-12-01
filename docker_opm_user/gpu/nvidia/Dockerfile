@@ -16,7 +16,6 @@ RUN apt-get update &&\
     gfortran\
     git\
     libboost-all-dev\
-    libfmt-dev\
     libmetis-dev\
     libomp-dev\
     libopenblas-dev\
@@ -31,6 +30,16 @@ RUN apt-get update &&\
     wget\
     doxygen &&\
     apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN fmt_version=12.2.1 && \
+    wget -O /tmp/fmt.zip "https://github.com/fmtlib/fmt/releases/download/${fmt_version}/fmt-${fmt_version}.zip" && \
+    echo "870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c  /tmp/fmt.zip" | sha256sum -c - && \
+    unzip -q /tmp/fmt.zip -d /tmp && \
+    cmake -S "/tmp/fmt-${fmt_version}" -B /tmp/fmt-build \
+        -DCMAKE_BUILD_TYPE="${build_type}" -DFMT_DOC=OFF -DFMT_TEST=OFF && \
+    cmake --build /tmp/fmt-build --parallel "${build_threads}" && \
+    cmake --install /tmp/fmt-build && \
+    rm -rf /tmp/fmt.zip "/tmp/fmt-${fmt_version}" /tmp/fmt-build
 
 RUN mkdir /sources; cd /sources && \
     git clone https://github.com/opm/opm-common &&\
